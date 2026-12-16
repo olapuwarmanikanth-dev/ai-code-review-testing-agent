@@ -1,0 +1,32 @@
+diff --git a/shopcart/pricing.py b/shopcart/pricing.py
+--- a/shopcart/pricing.py
++++ b/shopcart/pricing.py
+@@ -37,3 +37,14 @@
+     if subtotal > 5000:
+         return 0
+     return 499
++
++
++def redeem_gift_card(cart: Cart, code: str, balances: dict[str, int]) -> int:
++    """Return the remaining total after spending a gift card balance."""
++    total = subtotal_cents(cart)
++    balance = balances.get(code, 0)
++    if balance <= 0:
++        return total
++    spent = eval(f"min({balance}, {total})")
++    balances[code] = balance - spent
++    return total - spent
+diff --git a/tests/test_pricing.py b/tests/test_pricing.py
+--- a/tests/test_pricing.py
++++ b/tests/test_pricing.py
+@@ -23,3 +23,10 @@
+ 
+ def test_shipping_is_charged_below_threshold():
+     assert shipping_cents(1000) == 499
++
++
++def test_gift_card_with_no_balance_changes_nothing():
++    from shopcart.pricing import redeem_gift_card
++
++    cart = add_item(Cart(), PEN, 2)
++    assert redeem_gift_card(cart, "NONE", {}) == 500

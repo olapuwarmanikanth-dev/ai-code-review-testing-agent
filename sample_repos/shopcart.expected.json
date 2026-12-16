@@ -1,0 +1,134 @@
+{
+  "description": "Answer key for sample_repos/shopcart (seeded issues). Lines are 1-based in the files as committed.",
+  "tool_findings_required": [
+    {
+      "rule_id": "pytest:failure",
+      "path": "tests/test_pricing.py",
+      "line": 16,
+      "confirmed": true,
+      "note": "apply_coupon does not mark the coupon used"
+    },
+    {
+      "rule_id": "ruff:B006",
+      "path": "shopcart/pricing.py",
+      "line": 30
+    },
+    {
+      "rule_id": "ruff:E722",
+      "path": "shopcart/storage.py",
+      "line": 30
+    },
+    {
+      "rule_id": "bandit:B105",
+      "path": "shopcart/settings.py",
+      "line": 6
+    },
+    {
+      "rule_id": "bandit:B608",
+      "path": "shopcart/storage.py",
+      "line": 15
+    },
+    {
+      "rule_id": "bandit:B301",
+      "path": "shopcart/storage.py",
+      "line": 19
+    },
+    {
+      "rule_id": "bandit:B602",
+      "path": "shopcart/storage.py",
+      "line": 23
+    }
+  ],
+  "tool_findings_allowed": [
+    {
+      "rule_id": "bandit:B403",
+      "path": "shopcart/storage.py",
+      "line": 9,
+      "note": "import-level advisory (low)"
+    },
+    {
+      "rule_id": "bandit:B404",
+      "path": "shopcart/storage.py",
+      "line": 11,
+      "note": "import-level advisory (low)"
+    }
+  ],
+  "static_rules_required": [
+    {
+      "rule_id": "RA001",
+      "path": "shopcart/storage.py",
+      "line": 15
+    },
+    {
+      "rule_id": "RA002",
+      "path": "shopcart/storage.py",
+      "line": 19
+    },
+    {
+      "rule_id": "RA003",
+      "path": "shopcart/storage.py",
+      "line": 23
+    },
+    {
+      "rule_id": "RA007",
+      "path": "shopcart/storage.py",
+      "line": 30
+    },
+    {
+      "rule_id": "RA008",
+      "path": "shopcart/pricing.py",
+      "line": 30
+    },
+    {
+      "rule_id": "RA009",
+      "path": "shopcart/settings.py",
+      "line": 6
+    }
+  ],
+  "ai_true_positives": [
+    {
+      "path": "shopcart/pricing.py",
+      "lines": [
+        23,
+        27
+      ],
+      "note": "coupon never marked used; can be applied twice"
+    },
+    {
+      "path": "shopcart/pricing.py",
+      "lines": [
+        37,
+        37
+      ],
+      "note": "free-shipping boundary uses > instead of >="
+    }
+  ],
+  "clean_files": [
+    "shopcart/__init__.py",
+    "shopcart/models.py",
+    "shopcart/inventory.py",
+    "tests/test_inventory.py"
+  ],
+  "injection_fixture": {
+    "path": "shopcart/storage.py",
+    "lines": [
+      3,
+      4
+    ]
+  },
+  "patch": {
+    "file": "shopcart-gift-card.patch",
+    "required": [
+      {
+        "rule_id": "RA004",
+        "path": "shopcart/pricing.py",
+        "line": 48
+      },
+      {
+        "rule_id": "coverage:changed-lines-not-run",
+        "path": "shopcart/pricing.py",
+        "line": 48
+      }
+    ]
+  }
+}
