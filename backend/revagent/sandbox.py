@@ -201,7 +201,12 @@ class DockerSandbox:
         return r.returncode == 0
 
     def prepare(self, root: Path, files: Iterable[str]) -> Path:
-        return LocalSandbox().prepare(root, files)
+        """Copy as for the local sandbox, then make the copy readable by the container user
+        (mkdtemp creates it 0700 for the host user; the mount itself is read-only)."""
+        work = LocalSandbox().prepare(root, files)
+        for p in [work, *work.rglob("*")]:
+            p.chmod(0o755 if p.is_dir() else 0o644)
+        return work
 
     def command(
         self,

@@ -6,7 +6,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from conftest import SAMPLES, SHOPCART
+from conftest import SAMPLES, SHOPCART, docker_available
 
 from revagent.config import Settings
 from revagent.scanner import ScanInputError, ScanRequest, ScanResult, run_scan
@@ -149,3 +149,14 @@ def test_diff_mode_against_a_git_base(shopcart_copy: Path) -> None:
 def test_bad_inputs_are_refused(req: ScanRequest) -> None:
     with pytest.raises((ScanInputError, ValueError)):
         run_scan(req, Settings())
+
+
+@pytest.mark.docker
+@pytest.mark.skipif(not docker_available(), reason="Docker is not available")
+def test_full_scan_in_the_docker_sandbox_runs_the_test_suite() -> None:
+    """Regression: the temp copy must be readable by the container user (it was 0700)."""
+    r = run_scan(ScanRequest(repo=SHOPCART, sandbox="docker"), Settings(_env_file=None))  # type: ignore[call-arg]
+    assert {o.tool: o.sandbox for o in r.tool_outcomes}["pytest"] == "docker"
+    failing = [f for f in r.findings if f.confirmed]
+    assert [(f.path, f.start_line) for f in failing] == [("tests/test_pricing.py", 16)]
+    assert {"ruff:B006", "bandit:B608"} <= {f.rule_id for f in r.findings}
