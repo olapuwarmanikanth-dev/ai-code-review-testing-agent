@@ -408,3 +408,21 @@ class ToolOutcome:
     sandbox: str | None = None
     findings: list[Finding] = field(default_factory=list)
     coverage: dict[str, dict[str, Any]] = field(default_factory=dict)
+
+
+_PYTHON_EXE = re.compile(r"^(?:.*[\\/])?python(?:\d+(?:\.\d+)?)?(?:\.exe)?$", re.IGNORECASE)
+_OUT_DIR = re.compile(r"^.*?revagent-out-[^\\/]+")
+
+
+def display_argv(argv: list[list[str]]) -> list[list[str]]:
+    """Commands as stored and shown: no local interpreter paths or temp directories."""
+    out = []
+    for cmd in argv:
+        shown = []
+        for tok in cmd:
+            if _PYTHON_EXE.match(tok):
+                tok = "python"
+            tok = _OUT_DIR.sub("$OUT", tok)
+            shown.append(tok)
+        out.append(shown)
+    return out

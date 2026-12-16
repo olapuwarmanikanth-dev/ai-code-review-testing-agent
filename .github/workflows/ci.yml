@@ -1,0 +1,173 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (ruff, mypy, pytest incl. Docker sandbox, Postgres migrations)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: revagent
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 3s --health-retries 20
+    # No GitHub credentials and no paid model key anywhere in CI.
+    env:
+      AI_PROVIDER: mock
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.lock
+      - run: pip install -c requirements.lock -e ".[dev,tools,ai]"
+      - run: ruff format --check .
+      - run: ruff check .
+      - run: mypy revagent
+      - name: Build the sandbox runner image (the Docker sandbox tests need it)
+        run: docker build -f Dockerfile.runner -t revagent-runner:latest .
+      - run: pytest -q -rs
+      - name: Docker sandbox tests ran (not skipped)
+        run: pytest -q -m docker -rs | tee docker-tests.txt && ! grep -q "skipped" docker-tests.txt
+      - name: Migrations on PostgreSQL round-trip with no drift
+        env:
+          REVAGENT_DB_URL: postgresql+psycopg://postgres:postgres@localhost:5432/revagent
+        run: |
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+          alembic check
+      - name: Sample report is reproducible from the committed command
+        working-directory: .
+        run: |
+          bash scripts/sample-report.sh
+          git diff --stat -- docs/sample-report.md
+          python3 scripts/check_sample_report.py docs/sample-report.md sample_repos/shopcart.expected.json
+
+  frontend:
+    name: Frontend (oxlint, tsc, vitest, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+  e2e:
+    name: End-to-end (Playwright, real API, mock AI)
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/requirements.lock
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: pip install -c requirements.lock -e ".[tools]"
+        working-directory: backend
+      - run: npm ci && npx playwright install --with-deps chromium
+        working-directory: frontend
+      - run: npx playwright test
+        working-directory: frontend
+        env:
+          E2E_PYTHON: ${{ env.pythonLocation }}/bin/python
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            frontend/playwright-report
+            frontend/test-results
+          retention-days: 7
+
+  docker:
+    name: Docker images + compose smoke test
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    env:
+      GIT_SHA: ${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Throwaway API token for this run
+        run: echo "API_TOKEN=$(openssl rand -hex 16)" >> "$GITHUB_ENV"
+      - run: docker compose build
+      - run: docker compose up -d
+      - name: Through the web proxy, scan the sample repository and read the report
+        run: |
+          set -eu
+          AUTH="Authorization: Bearer $API_TOKEN"
+          for i in $(seq 1 60); do
+            curl -fsS http://localhost:8080/api/v1/health && break
+            sleep 2
+          done
+          curl -fsS -X POST http://localhost:8080/api/v1/scans -H "$AUTH" \
+            -H 'Content-Type: application/json' \
+            -d '{"repo_path":"/repos/shopcart","tools":["ruff","bandit"],"ai":"mock"}' -o created.json
+          ID=$(python3 -c "import json;print(json.load(open('created.json'))['id'])")
+          for i in $(seq 1 60); do
+            curl -fsS -H "$AUTH" "http://localhost:8080/api/v1/scans/$ID" -o scan.json
+            python3 -c "import json,sys;sys.exit(json.load(open('scan.json'))['scan']['status'] in ('queued','running'))" && break
+            sleep 2
+          done
+          python3 - <<'PY'
+          import json
+          d = json.load(open("scan.json"))
+          assert d["scan"]["status"] == "succeeded", d["scan"]
+          rules = {f["rule_id"] for f in d["findings"]}
+          assert {"bandit:B608", "ruff:B006"} <= rules, rules
+          assert sum(f["kind"] == "ai" for f in d["findings"]) == 2
+          print(len(d["findings"]), "findings")
+          PY
+          curl -fsS -H "$AUTH" "http://localhost:8080/api/v1/scans/$ID/report?format=sarif" | python3 -c "import json,sys; assert json.load(sys.stdin)['version']=='2.1.0'"
+          curl -fsS http://localhost:8080/ | grep -q '<div id="root">'
+      - if: always()
+        run: docker compose logs --no-color | tail -200
+      - if: always()
+        run: docker compose down -v
+
+  secrets:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: gitleaks detect (full history)
+        run: >-
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.24.3
+          detect --source /repo --config /repo/.gitleaks.toml --redact --verbose --exit-code 1

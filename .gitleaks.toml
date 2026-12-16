@@ -1,0 +1,13 @@
+# Default rules plus an allowlist for the deliberately fake credentials used as test fixtures and
+# in the seeded sample repository (the scanner must find them).
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Fake credentials in fixtures"
+regexes = [
+  '''demo-only-not-a-real-password''',
+  '''sk-live-abcdefghijklmnopqrstuvwxyz123456''',
+  '''hunter2-very-real''',
+  '''s3cr3t-value-123''',
+]

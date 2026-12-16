@@ -1,0 +1,39 @@
+# Local demo: API + web UI. The sample repository is mounted read-only and is the only allowed root.
+# The API container has no Docker socket, so test suites (pytest) are skipped in API scans; lint and
+# security tools run. For sandboxed test runs use the CLI on a host with Docker (see README).
+#   API_TOKEN=$(openssl rand -hex 16) docker compose up --build    → http://localhost:8080
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        GIT_SHA: ${GIT_SHA:-}
+    environment:
+      API_TOKEN: ${API_TOKEN:?set API_TOKEN}
+      ALLOWED_REPO_ROOTS: '["/repos"]'
+      AI_PROVIDER: ${AI_PROVIDER:-mock}
+      MOCK_AI_SCRIPT: /repos/shopcart.mock-ai.json
+      SANDBOX: local
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+    volumes:
+      - ./sample_repos:/repos:ro
+      - revagent-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+  web:
+    build: ./frontend
+    environment:
+      API_UPSTREAM: http://api:8000
+    ports:
+      - "8080:8080"
+    depends_on:
+      - api
+
+volumes:
+  revagent-data:

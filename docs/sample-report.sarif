@@ -1,0 +1,447 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "version": "2.1.0",
+  "runs": [
+    {
+      "tool": {
+        "driver": {
+          "name": "revagent-tool",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/olapuwarmanikanth-dev/ai-code-review-testing-agent",
+          "rules": [
+            {
+              "id": "bandit:B602",
+              "shortDescription": {
+                "text": "B602 subprocess_popen_with_shell_equals_true"
+              },
+              "properties": {
+                "category": "security"
+              }
+            },
+            {
+              "id": "pytest:failure",
+              "shortDescription": {
+                "text": "Test failure: test_coupon_can_only_be_used_once"
+              },
+              "properties": {
+                "category": "test-failure"
+              }
+            },
+            {
+              "id": "ruff:B006",
+              "shortDescription": {
+                "text": "B006 Do not use mutable data structures for parameter defaults"
+              },
+              "properties": {
+                "category": "bug"
+              }
+            },
+            {
+              "id": "bandit:B608",
+              "shortDescription": {
+                "text": "B608 hardcoded_sql_expressions"
+              },
+              "properties": {
+                "category": "security"
+              }
+            },
+            {
+              "id": "bandit:B301",
+              "shortDescription": {
+                "text": "B301 blacklist"
+              },
+              "properties": {
+                "category": "security"
+              }
+            },
+            {
+              "id": "ruff:E722",
+              "shortDescription": {
+                "text": "E722 Do not use bare `except`"
+              },
+              "properties": {
+                "category": "lint"
+              }
+            },
+            {
+              "id": "bandit:B105",
+              "shortDescription": {
+                "text": "B105 hardcoded_password_string"
+              },
+              "properties": {
+                "category": "security"
+              }
+            },
+            {
+              "id": "bandit:B403",
+              "shortDescription": {
+                "text": "B403 blacklist"
+              },
+              "properties": {
+                "category": "security"
+              }
+            },
+            {
+              "id": "bandit:B404",
+              "shortDescription": {
+                "text": "B404 blacklist"
+              },
+              "properties": {
+                "category": "security"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "bandit:B602",
+          "level": "error",
+          "message": {
+            "text": "B602 subprocess_popen_with_shell_equals_true. subprocess call with shell=True identified, security issue."
+          },
+          "partialFingerprints": {
+            "revagent/v1": "sha256:2cf17db41f0ef731f145a85ba99f70c2"
+          },
+          "properties": {
+            "kind": "tool",
+            "confidence": "high",
+            "confirmed": false,
+            "decision": "open"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "shopcart/storage.py"
+                },
+                "region": {
+                  "startLine": 23,
+                  "endLine": 23
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "pytest:failure",
+          "level": "error",
+          "message": {
+            "text": "Test failure: test_coupon_can_only_be_used_once. assert 0 == 500"
+          },
+          "partialFingerprints": {
+            "revagent/v1": "sha256:de300fb551efddd83036f119f3344824"
+          },
+          "properties": {
+            "kind": "tool",
+            "confidence": "high",
+            "confirmed": true,
+            "decision": "open"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tests/test_pricing.py"
+                },
+                "region": {
+                  "startLine": 16,
+                  "endLine": 16
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ruff:B006",
+          "level": "warning",
+          "message": {
+            "text": "B006 Do not use mutable data structures for parameter defaults. Do not use mutable data structures for parameter defaults"
+          },
+          "partialFingerprints": {
+            "revagent/v1": "sha256:b2324e7c823279d3247ab9d261f61822"
+          },
+          "properties": {
+            "kind": "tool",
+            "confidence": "high",
+            "confirmed": false,
+            "decision": "open"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "shopcart/pricing.py"
+                },
+                "region": {
+                  "startLine": 30,
+                  "endLine": 30
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "bandit:B608",
+          "level": "warning",
+          "message": {
+            "text": "B608 hardcoded_sql_expressions. Possible SQL injection vector through string-based query construction."
+          },
+          "partialFingerprints": {
+            "revagent/v1": "sha256:d7b6e177ff57031250ab7cfde32ff400"
+          },
+          "properties": {
+            "kind": "tool",
+            "confidence": "medium",
+            "confirmed": false,
+            "decision": "open"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "shopcart/storage.py"
+                },
+                "region": {
+                  "startLine": 15,
+                  "endLine": 15
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "bandit:B301",
+          "level": "warning",
+          "message": {
+            "text": "B301 blacklist. Pickle and modules that wrap it can be unsafe when used to deserialize untrusted data, possible security issue."
+          },
+          "partialFingerprints": {
+            "revagent/v1": "sha256:4bb64e66bafd06fa1888c225bf2ba8dc"
+          },
+          "properties": {
+            "kind": "tool",
+            "confidence": "high",
+            "confirmed": false,
+            "decision": "open"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "shopcart/storage.py"
+                },
+                "region": {
+                  "startLine": 19,
+                  "endLine": 19
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ruff:E722",
+          "level": "warning",
+          "message": {
+            "text": "E722 Do not use bare `except`. Do not use bare `except`"
+          },
+          "partialFingerprints": {
+            "revagent/v1": "sha256:1b6df5dc63de229547fd31b64fd06f73"
+          },
+          "properties": {
+            "kind": "tool",
+            "confidence": "high",
+            "confirmed": false,
+            "decision": "open"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "shopcart/storage.py"
+                },
+                "region": {
+                  "startLine": 30,
+                  "endLine": 30
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "bandit:B105",
+          "level": "note",
+          "message": {
+            "text": "B105 hardcoded_password_string. Possible hardcoded password: '[REDACTED]'"
+          },
+          "partialFingerprints": {
+            "revagent/v1": "sha256:b5e8adf274d673357e02f729a9ccf4b2"
+          },
+          "properties": {
+            "kind": "tool",
+            "confidence": "medium",
+            "confirmed": false,
+            "decision": "open"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "shopcart/settings.py"
+                },
+                "region": {
+                  "startLine": 6,
+                  "endLine": 6
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "bandit:B403",
+          "level": "note",
+          "message": {
+            "text": "B403 blacklist. Consider possible security implications associated with pickle module."
+          },
+          "partialFingerprints": {
+            "revagent/v1": "sha256:ed4d9952654a5746fb31855abeea182d"
+          },
+          "properties": {
+            "kind": "tool",
+            "confidence": "high",
+            "confirmed": false,
+            "decision": "open"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "shopcart/storage.py"
+                },
+                "region": {
+                  "startLine": 9,
+                  "endLine": 9
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "bandit:B404",
+          "level": "note",
+          "message": {
+            "text": "B404 blacklist. Consider possible security implications associated with the subprocess module."
+          },
+          "partialFingerprints": {
+            "revagent/v1": "sha256:31ff6dfc84a0b2d8797a07064302087f"
+          },
+          "properties": {
+            "kind": "tool",
+            "confidence": "high",
+            "confirmed": false,
+            "decision": "open"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "shopcart/storage.py"
+                },
+                "region": {
+                  "startLine": 11,
+                  "endLine": 11
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "section": "Tool findings"
+      }
+    },
+    {
+      "tool": {
+        "driver": {
+          "name": "revagent-ai",
+          "version": "0.1.0",
+          "informationUri": "https://github.com/olapuwarmanikanth-dev/ai-code-review-testing-agent",
+          "rules": [
+            {
+              "id": "ai.bug",
+              "shortDescription": {
+                "text": "apply_coupon never marks the coupon as used"
+              },
+              "properties": {
+                "category": "bug"
+              }
+            }
+          ]
+        }
+      },
+      "results": [
+        {
+          "ruleId": "ai.bug",
+          "level": "error",
+          "message": {
+            "text": "apply_coupon never marks the coupon as used. The guard checks coupon.used but nothing sets it, so the same coupon can be applied repeatedly."
+          },
+          "partialFingerprints": {
+            "revagent/v1": "sha256:42318c2bb1c3fcb09ca686ccf6944bec"
+          },
+          "properties": {
+            "kind": "ai",
+            "confidence": "medium",
+            "confirmed": false,
+            "decision": "open"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "shopcart/pricing.py"
+                },
+                "region": {
+                  "startLine": 23,
+                  "endLine": 27
+                }
+              }
+            }
+          ]
+        },
+        {
+          "ruleId": "ai.bug",
+          "level": "warning",
+          "message": {
+            "text": "Free-shipping boundary excludes exactly 50.00. A subtotal of exactly 5000 cents pays shipping because the comparison is strict."
+          },
+          "partialFingerprints": {
+            "revagent/v1": "sha256:5434b39188cae54582079e4116da9c9d"
+          },
+          "properties": {
+            "kind": "ai",
+            "confidence": "medium",
+            "confirmed": false,
+            "decision": "open"
+          },
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "shopcart/pricing.py"
+                },
+                "region": {
+                  "startLine": 37,
+                  "endLine": 37
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "properties": {
+        "section": "AI suggestions"
+      }
+    }
+  ]
+}

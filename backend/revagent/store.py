@@ -21,6 +21,7 @@ from revagent.db import (
 )
 from revagent.inspection import LANGUAGES
 from revagent.scanner import ScanResult
+from revagent.tools import display_argv
 
 DECISIONS = ("accepted", "dismissed", "edited", "open")
 
@@ -121,7 +122,7 @@ def save_scan(
                 scan_id=job.id,
                 tool=o.tool,
                 version=o.version,
-                argv=o.argv,
+                argv=display_argv(o.argv),
                 sandbox=o.sandbox,
                 exit_code=o.exit_code,
                 status=o.status,
