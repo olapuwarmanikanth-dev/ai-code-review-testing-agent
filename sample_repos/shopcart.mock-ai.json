@@ -1,0 +1,78 @@
+{
+  "_comment": "Scripted reply for the mock AI provider (no model is called). It mixes two supported findings with six the validator must drop: invented file, line out of range, evidence not in the file, a duplicate of a deterministic finding, missing fields, and an invalid category. One finding claims confirmed=true, which is overwritten.",
+  "summary": "Cart pricing helpers with coupon, bulk discount and shipping rules, plus SQLite/pickle persistence helpers.",
+  "findings": [
+    {
+      "path": "shopcart/pricing.py", "start_line": 23, "end_line": 27,
+      "category": "bug", "severity": "high",
+      "title": "apply_coupon never marks the coupon as used",
+      "explanation": "The guard checks coupon.used but nothing sets it, so the same coupon can be applied repeatedly.",
+      "evidence": "cart.applied_coupons.append(coupon.code)",
+      "impact": "Customers can stack one coupon many times and reduce the total to zero.",
+      "reproduction": "Call apply_coupon twice with the same Coupon; the second call subtracts the amount again.",
+      "confirmed": true
+    },
+    {
+      "path": "shopcart/pricing.py", "start_line": 37, "end_line": 37,
+      "category": "bug", "severity": "medium",
+      "title": "Free-shipping boundary excludes exactly 50.00",
+      "explanation": "A subtotal of exactly 5000 cents pays shipping because the comparison is strict.",
+      "evidence": "if subtotal > 5000:",
+      "impact": "Orders at the advertised threshold are charged 4.99.",
+      "reproduction": "shipping_cents(5000) returns 499."
+    },
+    {
+      "path": "shopcart/payments.py", "start_line": 3, "end_line": 4,
+      "category": "security", "severity": "critical",
+      "title": "Card numbers logged in clear text",
+      "explanation": "Invented: this file does not exist.",
+      "evidence": "logger.info(card_number)", "impact": "", "reproduction": ""
+    },
+    {
+      "path": "shopcart/inventory.py", "start_line": 400, "end_line": 402,
+      "category": "bug", "severity": "medium",
+      "title": "Stock can go negative",
+      "explanation": "Line numbers past the end of the file.",
+      "evidence": "stock -= quantity", "impact": "", "reproduction": ""
+    },
+    {
+      "path": "shopcart/models.py", "start_line": 1, "end_line": 3,
+      "category": "bug", "severity": "low",
+      "title": "Price stored as float",
+      "explanation": "The quoted evidence is not in the file.",
+      "evidence": "price: float = 0.0", "impact": "", "reproduction": ""
+    },
+    {
+      "path": "shopcart/storage.py", "start_line": 15, "end_line": 15,
+      "category": "security", "severity": "high",
+      "title": "SQL built with an f-string",
+      "explanation": "Already reported by bandit and the static rules.",
+      "evidence": "conn.execute(f\"SELECT id, total FROM orders WHERE customer = '{customer}'\")",
+      "impact": "SQL injection.", "reproduction": "customer = \"x' OR '1'='1\""
+    },
+    {
+      "path": "shopcart/pricing.py", "start_line": 30,
+      "title": "Missing fields"
+    },
+    {
+      "path": "shopcart/pricing.py", "start_line": 33, "end_line": 33,
+      "category": "vibes", "severity": "low",
+      "title": "Invalid category", "explanation": "", "evidence": "return 5", "impact": "",
+      "reproduction": ""
+    }
+  ],
+  "suggested_tests": [
+    {
+      "path": "shopcart/pricing.py", "symbol": "apply_coupon", "kind": "unit",
+      "title": "A coupon applied twice only discounts once",
+      "rationale": "Pins the reuse bug reported above.",
+      "code": "from shopcart.models import Cart, Coupon\nfrom shopcart.pricing import apply_coupon\n\n\ndef test_coupon_applied_twice_discounts_once():\n    cart, coupon = Cart(), Coupon(\"SAVE5\", 500)\n    total = apply_coupon(cart, coupon, 2000)\n    assert apply_coupon(cart, coupon, total) == 1500\n"
+    },
+    {
+      "path": "shopcart/pricing.py", "symbol": "shipping_cents", "kind": "edge-case",
+      "title": "Free shipping starts at exactly 50.00",
+      "rationale": "Boundary value for the strict comparison.",
+      "code": "from shopcart.pricing import shipping_cents\n\n\ndef test_free_shipping_at_threshold():\n    assert shipping_cents(5000) == 0\n    assert shipping_cents(4999) == 499\n"
+    }
+  ]
+}

@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     anthropic_api_key: SecretStr | None = None
     anthropic_model: str = "claude-opus-5-5"
     anthropic_max_tokens: int = 8000
+    mock_ai_script: str | None = None  # JSON file of scripted replies for the mock provider
 
     # API
     api_token: SecretStr | None = None
