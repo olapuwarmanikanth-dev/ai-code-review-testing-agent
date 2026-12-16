@@ -36,3 +36,4 @@ eval-runs/
 # revagent outputs
 reports/
 *.db
+!backend/tests/data/
