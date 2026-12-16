@@ -8,6 +8,7 @@ Modes:
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 import tempfile
@@ -343,9 +344,7 @@ def _run_one(
     out_arg = "/out" if isinstance(sandbox, DockerSandbox) else str(out_dir)
     try:
         ver = sandbox.run(render(spec.version_argv, sandbox.python, out_arg), workdir, out_dir)
-        version = (
-            (ver.stdout or ver.stderr).strip().splitlines()[0][:100] if ver.exit_code == 0 else None
-        )
+        version = _version(ver.stdout or ver.stderr) if ver.exit_code == 0 else None
         argvs: list[list[str]] = []
         total_ms = 0
         runs = []
@@ -457,6 +456,11 @@ def _coverage_findings(
                 )
             )
     return out
+
+
+def _version(text: str) -> str | None:
+    m = re.search(r"\d+\.\d+(?:\.\d+)?", text)
+    return m.group(0) if m else None
 
 
 COVERAGE_NOTE = (
