@@ -125,6 +125,7 @@ The full threat model is in [docs/security.md](docs/security.md).
 
 - Deterministic tools are Python-only (ruff, mypy, bandit, pytest). Inspection recognises JS/TS, Go and others, and static rules and AI review work on any text, but no JS test runner is wired in.
 - No dependency vulnerability audit: it needs a network advisory database, and the sandbox has no network (traceability REQ-006 is PARTIAL).
+- The optional GitHub integration (pull-request webhook with HMAC signature check, and a PR comment that needs an explicit confirmation token) is off by default. It is tested only against a fake HTTP transport (`httpx.MockTransport`); it has **not** been run against the real GitHub API or a real repository.
 - AI review quality with a real model has not been measured. Only the validator and the request path are tested. The mock replies are scripted and the report labels them as such.
 - Coverage gaps are reported only when the test suite runs (Docker, or local with consent).
 - The API is single-tenant with one bearer token. The in-memory rate limit is per process.
@@ -135,5 +136,19 @@ The full threat model is in [docs/security.md](docs/security.md).
 [Architecture](docs/architecture.md) · [Finding model](docs/finding-model.md) · [Data model](docs/data-model.md) · [CLI and API](docs/api.md) · [Security](docs/security.md) · [Implementation plan](docs/implementation-plan.md) · [Traceability](docs/requirements-traceability.md) · [Case study](docs/case-study.md)
 
 Sample data is synthetic: `sample_repos/shopcart` is a small fictional shop library written for this project, with seeded bugs.
+
+## Troubleshooting
+
+- `pip install` refuses the package: the backend needs Python 3.12 exactly (`requires-python = ">=3.12,<3.13"`).
+- `repo_path must be an existing directory under ALLOWED_REPO_ROOTS`: the API scans only absolute paths inside `ALLOWED_REPO_ROOTS` (a JSON list). If the list is empty, path scans are disabled.
+- The scanned repository's tests do not run: without the Docker sandbox image (`revagent-runner:latest`) they run only with an explicit `--allow-unsandboxed`.
+- `401` from the API: every route except `/health`, `/ready` and the HMAC-signed GitHub webhook needs `Authorization: Bearer $API_TOKEN`.
+- The UI loads but every request fails: the Vite dev server proxies `/api` to `http://localhost:8000`. Start the API first, or set `API_PORT` if it runs on another port.
+
+## Creator
+
+Created and maintained by **Manikanth Olapuwar**: [LinkedIn](https://www.linkedin.com/in/manikanth-olapuwar-6aa813324)
+
+Official repository: https://github.com/olapuwarmanikanth-dev/ai-code-review-testing-agent. © 2026 Manikanth Olapuwar. See the [license](LICENSE) for permitted use and redistribution, and [NOTICE](NOTICE) and [PROVENANCE.md](PROVENANCE.md) for attribution and how to check a copy's origin.
 
 License: MIT.

@@ -45,6 +45,10 @@ export default function App() {
             <Route path="*" element={<p>Page not found. <Link to="/">Back to scans</Link></p>} />
           </Routes>
         )}
+        <footer className="app-credit">
+          Created and maintained by Manikanth Olapuwar ·{" "}
+          <a href="https://github.com/olapuwarmanikanth-dev/ai-code-review-testing-agent">Source on GitHub</a> · MIT License
+        </footer>
       </main>
     </div>
   );

@@ -209,3 +209,11 @@ fieldset { border: 1px solid var(--border); border-radius: var(--radius); margin
 .edit { width: 100%; display: flex; flex-direction: column; gap: 0.4rem; }
 .edit textarea { width: 100%; font-family: ui-monospace, Consolas, monospace; }
 .btn-danger { color: var(--sev-error); }
+
+.app-credit {
+  margin-top: 2.5rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(127, 127, 127, 0.2);
+  color: var(--muted);
+  font-size: 0.8rem;
+}

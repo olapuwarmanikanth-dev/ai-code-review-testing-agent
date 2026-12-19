@@ -1,0 +1,10 @@
+{
+  "project_id": "ai-code-review-testing-agent",
+  "name": "revagent: AI Software Testing and Code Review Agent",
+  "creator": "Manikanth Olapuwar",
+  "official_repository": "https://github.com/olapuwarmanikanth-dev/ai-code-review-testing-agent",
+  "version": "0.1.0",
+  "first_published": "2026-12-16",
+  "first_commit": "c647d6d60e001ad34905a64c94e012601c9a9bf5",
+  "license": "MIT"
+}

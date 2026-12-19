@@ -90,3 +90,7 @@ Markdown, HTML (all repository text escaped), JSON (versioned schema) and SARIF 
 ## Limits
 
 `MAX_FILE_BYTES`, `MAX_FILES`, `MAX_TOTAL_BYTES`, `MAX_DIFF_BYTES` (1 MiB), `MAX_CONTEXT_CHARS` sent to a model, `SCAN_TIME_BUDGET_S`, per-tool timeout, sandbox memory/CPU/pids. Each limit hit is recorded on the scan and shown in the report.
+
+---
+
+Created and maintained by Manikanth Olapuwar. Official repository: https://github.com/olapuwarmanikanth-dev/ai-code-review-testing-agent. See [NOTICE](../NOTICE).

@@ -1,6 +1,7 @@
 [project]
 name = "revagent"
 version = "0.1.0"
+authors = [{ name = "Manikanth Olapuwar" }]
 description = "Code review and test-suggestion agent: deterministic checks in a sandbox, labelled AI suggestions, never modifies code (portfolio project)"
 requires-python = ">=3.12,<3.13"
 license = { text = "MIT" }
